@@ -1,0 +1,947 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>China Frontier AI Governance Orbit Map · BlueDot</title>
+<link href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600;700&family=Geist+Mono:wght@500;600;700&display=swap" rel="stylesheet">
+<style>
+:root{
+  --day:#F2F1EC;
+  --paper:#FFFFFF;
+  --line:#DAD8D0;
+  --void:#0A0A0B;
+  --ink2:#45454B;
+  --ink3:#6A6A72;
+  --legal:#2F5BEA;
+  --legal-s:#9CB5FA;
+  --inst:#1D8A5A;
+  --inst-s:#89D1B0;
+  --vol:#FF5A1F;
+  --vol-s:#F8A688;
+  --corp:#1E1E24;
+  --corp-s:#A6A6AE;
+  --prop:#7C4DFF;
+  --prop-s:#C2B0FB;
+  --lilac:#E6DAFF;
+  --peach:#FFD3BF;
+  --ring-line:rgba(10,10,11,.13);
+  --wedge-dom:rgba(255,90,31,.045);
+  --wedge-sec:rgba(29,138,90,.045);
+  --wedge-ext:rgba(47,91,234,.055);
+}
+:root[data-theme="dark"]{
+  --day:#0B0B0D;
+  --paper:#151519;
+  --line:#2B2B33;
+  --void:#F0F0EA;
+  --ink2:#B4B4AE;
+  --ink3:#84848C;
+  --legal-s:#3B59B0;
+  --inst-s:#246B4C;
+  --vol-s:#A34A2A;
+  --corp:#EDEDE6;
+  --corp-s:#56565E;
+  --prop-s:#5D42AE;
+  --lilac:rgba(193,174,251,.22);
+  --peach:rgba(255,163,132,.22);
+  --ring-line:rgba(255,255,255,.12);
+  --wedge-dom:rgba(255,90,31,.06);
+  --wedge-sec:rgba(29,138,90,.06);
+  --wedge-ext:rgba(47,91,234,.08);
+}
+
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{width:100%;height:100%;overflow:hidden;background:var(--day);color:var(--void);font:400 14px/1.4 'Geist',system-ui,-apple-system,sans-serif;-webkit-font-smoothing:antialiased}
+
+.app{display:grid;grid-template-columns:1fr 430px;grid-template-rows:62px 1fr;width:100%;height:100%}
+
+.topbar{
+  grid-column:1 / -1;
+  display:flex;align-items:center;justify-content:space-between;gap:12px;
+  padding:0 20px;background:var(--day);border-bottom:1px solid var(--line);z-index:40;
+}
+.tb-left{display:flex;align-items:center;gap:12px;min-width:0}
+.tb-left h1{font:700 17.5px/1 'Geist',sans-serif;letter-spacing:-.03em;white-space:nowrap}
+.eco-switch{
+  display:inline-flex;align-items:center;gap:2px;
+  background:var(--paper);padding:3px;border-radius:999px;box-shadow:0 0 0 1px var(--line);
+}
+.eco-switch a{
+  text-decoration:none;color:var(--ink2);font:600 11.5px 'Geist',sans-serif;
+  padding:4.5px 10px;border-radius:999px;white-space:nowrap;transition:all .15s;
+}
+.eco-switch a:hover{color:var(--void);background:var(--day)}
+.eco-switch a.on{background:var(--void);color:var(--day)}
+
+.toggles{
+  display:flex;align-items:center;gap:4px;
+  background:var(--paper);padding:4px 8px 4px 12px;border-radius:999px;
+  box-shadow:0 0 0 1px var(--line);
+}
+.tog-kicker{
+  font:600 10px 'Geist Mono',monospace;letter-spacing:.08em;text-transform:uppercase;
+  color:var(--ink3);margin-right:4px;user-select:none;
+}
+.tog{
+  border:0;background:transparent;cursor:pointer;
+  display:inline-flex;align-items:center;gap:6px;
+  padding:5px 10px;border-radius:999px;
+  font:500 12px 'Geist',sans-serif;color:var(--ink2);white-space:nowrap;
+}
+.tog i{width:8.5px;height:8.5px;border-radius:50%;display:inline-block}
+.tog:hover{background:var(--day);color:var(--void)}
+.tog.on{background:var(--day);color:var(--void);font-weight:600}
+.tog.off{opacity:.38;text-decoration:line-through}
+
+.tb-right{display:flex;align-items:center;gap:7px}
+.power-btn{
+  border:0;cursor:pointer;height:34px;padding:0 13px;border-radius:999px;
+  background:var(--paper);color:var(--void);box-shadow:0 0 0 1px var(--line);
+  font:600 12px 'Geist',sans-serif;display:inline-flex;align-items:center;gap:7px;white-space:nowrap;
+}
+.power-btn i{width:11px;height:11px;border-radius:50%;border:2.5px solid var(--vol);display:inline-block}
+.power-btn.on{background:var(--void);color:var(--day)}
+.power-btn.on i{background:var(--vol)}
+.ubtn{
+  border:0;background:var(--paper);color:var(--ink2);cursor:pointer;
+  width:34px;height:34px;padding:0;border-radius:50%;box-shadow:0 0 0 1px var(--line);
+  display:inline-grid;place-items:center;transition:background .15s, color .15s;
+}
+.ubtn svg{width:16px;height:16px;display:block}
+.ubtn:hover{color:var(--void);background:var(--day)}
+
+.map-pane{position:relative;overflow:hidden;background:var(--day);cursor:grab}
+.map-pane.dragging{cursor:grabbing}
+#stage{position:absolute;left:0;top:0;width:1680px;height:1540px;transform-origin:0 0}
+
+svg#orbits{position:absolute;inset:0;width:1680px;height:1540px;pointer-events:none;z-index:1}
+svg#rivers{position:absolute;inset:0;width:1680px;height:1540px;pointer-events:none;z-index:2}
+svg#power-layer{position:absolute;inset:0;width:1680px;height:1540px;pointer-events:none;z-index:3;opacity:0;transition:opacity .3s ease}
+.power-on svg#power-layer{opacity:1}
+
+.wedge-lbl{
+  position:absolute;pointer-events:none;user-select:none;z-index:2;
+  font:700 20px/1.1 'Geist',sans-serif;letter-spacing:-.025em;color:var(--void);opacity:.85;
+}
+.wedge-lbl span{
+  display:block;font:600 11px 'Geist Mono',monospace;letter-spacing:.1em;
+  text-transform:uppercase;color:var(--ink3);margin-bottom:2px;
+}
+.ring-tag{
+  position:absolute;transform:translate(-50%,-50%);pointer-events:none;user-select:none;z-index:2;
+  font:600 11.5px 'Geist Mono',monospace;letter-spacing:.1em;text-transform:uppercase;
+  color:var(--ink3);background:var(--day);padding:3px 10px;border-radius:999px;
+}
+
+svg#rivers path{fill:none;stroke-linecap:round;stroke-linejoin:round;transition:opacity .3s ease, stroke .3s ease, stroke-width .3s ease}
+.r-legal{stroke:var(--legal-s);stroke-width:7.5}
+.r-inst{stroke:var(--inst-s);stroke-width:7}
+.r-vol{stroke:var(--vol-s);stroke-width:6.5;stroke-dasharray:10 10}
+.r-corp{stroke:var(--corp-s);stroke-width:8}
+.r-prop{stroke:var(--prop-s);stroke-width:6;stroke-dasharray:12 12}
+
+svg#rivers path.dim{opacity:.09 !important}
+svg#rivers path.hidden-layer{opacity:0 !important}
+svg#rivers path.lit-legal{stroke:var(--legal) !important;stroke-width:10 !important;opacity:1 !important}
+svg#rivers path.lit-inst{stroke:var(--inst) !important;stroke-width:9.5 !important;opacity:1 !important}
+svg#rivers path.lit-vol{stroke:var(--vol) !important;stroke-width:9.5 !important;opacity:1 !important}
+svg#rivers path.lit-corp{stroke:var(--corp) !important;stroke-width:10.5 !important;opacity:1 !important}
+svg#rivers path.lit-prop{stroke:var(--prop) !important;stroke-width:9 !important;opacity:1 !important}
+
+#nodes{position:absolute;inset:0;z-index:6}
+.node{position:absolute;width:0;height:0;cursor:pointer;user-select:none;transition:opacity .28s ease}
+.node:hover .medallion{transform:translate(-50%,-50%) scale(1.09)}
+.node.dim{opacity:.16}
+.node.hidden-layer{opacity:0;pointer-events:none}
+.node.lit{z-index:20}
+.node.lit .medallion{box-shadow:0 0 0 6px var(--day), 0 0 0 9.5px var(--ring, var(--void)), 0 16px 30px -14px rgba(0,0,0,.45)}
+
+.medallion{
+  position:absolute;left:0;top:0;transform:translate(-50%,-50%);
+  border-radius:50%;display:grid;place-items:center;
+  transition:transform .22s ease, box-shadow .22s ease;
+  box-shadow:0 0 0 5px var(--day), 0 12px 24px -14px rgba(0,0,0,.32);
+}
+.medallion svg{display:block}
+.sz-xl{--rad:46px} .medallion.sz-xl{width:92px;height:92px} .medallion.sz-xl svg{width:42px;height:42px}
+.sz-lg{--rad:36px} .medallion.sz-lg{width:72px;height:72px} .medallion.sz-lg svg{width:34px;height:34px}
+.sz-md{--rad:28px} .medallion.sz-md{width:56px;height:56px} .medallion.sz-md svg{width:26px;height:26px}
+.sz-sm{--rad:23px} .medallion.sz-sm{width:46px;height:46px} .medallion.sz-sm svg{width:21px;height:21px}
+
+.c-legal{background:var(--legal);color:#FFFFFF;--ring:var(--legal)}
+.c-inst{background:var(--inst);color:#FFFFFF;--ring:var(--inst)}
+.c-inst-s{background:var(--inst-s);color:#06291A;--ring:var(--inst)}
+.c-vol{background:var(--vol);color:#FFFFFF;--ring:var(--vol)}
+.c-vol-s{background:var(--vol-s);color:#2A0B02;--ring:var(--vol)}
+.c-corp{background:#0A0A0B;color:#FFFFFF;--ring:#0A0A0B}
+:root[data-theme="dark"] .c-corp{background:#EDEDE6;color:#0A0A0B;--ring:#EDEDE6}
+.c-corp-s{background:#3A3A40;color:#FFFFFF;--ring:#3A3A40}
+.c-prop{background:var(--day);color:var(--prop);border:3px dashed var(--prop);box-shadow:0 0 0 5px var(--day);--ring:var(--prop)}
+
+.lbl{
+  position:absolute;left:0;top:calc(var(--rad,34px) + 11px);transform:translateX(-50%);
+  text-align:center;width:236px;
+  background:rgba(242,241,236,.90);padding:4px 8px;border-radius:10px;
+}
+:root[data-theme="dark"] .lbl{background:rgba(11,11,13,.90)}
+.node.side .lbl{left:calc(var(--rad,28px) + 14px);top:0;transform:translateY(-50%);text-align:left;width:225px}
+.node.side-left .lbl{left:calc(-1 * var(--rad,28px) - 14px);top:0;transform:translate(-100%,-50%);text-align:right;width:225px}
+.lbl .t{font:700 17px/1.15 'Geist',sans-serif;letter-spacing:-.02em;color:var(--void)}
+.lbl .s{font:400 13.5px/1.28 'Geist',sans-serif;color:var(--ink2);margin-top:2px}
+.lbl .meta{margin-top:5px;display:inline-flex;flex-wrap:wrap;gap:4px;justify-content:center}
+.node.side .lbl .meta{justify-content:flex-start}
+.node.side-left .lbl .meta{justify-content:flex-end}
+
+.tag-p{
+  font:700 11.5px/1.15 'Geist Mono',monospace;letter-spacing:.04em;text-transform:uppercase;
+  padding:3.5px 8px;border-radius:999px;white-space:nowrap;
+}
+.tp-auth{border:1.5px dashed #C2410C;color:#9A3412;background:rgba(255,240,232,.95)}
+:root[data-theme="dark"] .tp-auth{color:#FF8C61;background:rgba(255,90,31,.18)}
+.tp-cap{background:var(--peach);color:#0A0A0B}
+:root[data-theme="dark"] .tp-cap{color:#EDEDE6}
+.tp-prop{border:1.5px dashed var(--prop);color:var(--prop);background:transparent}
+.tp-q{background:var(--lilac);color:#0A0A0B}
+:root[data-theme="dark"] .tp-q{color:#EDEDE6}
+
+.pwr-tag{
+  display:none;margin-top:5px;
+  font:700 12px/1.15 'Geist Mono',monospace;letter-spacing:.04em;text-transform:uppercase;
+  padding:4px 9px;border-radius:999px;background:var(--void);color:var(--day);white-space:nowrap;
+}
+.power-on .pwr-tag{display:inline-block}
+.pwr-tag.pt-high{background:#FF5A1F;color:#0A0A0B}
+.pwr-tag.pt-law{background:#2F5BEA;color:#FFFFFF}
+.pwr-tag.pt-zero{background:transparent;border:1.5px dashed var(--ink3);color:var(--ink2)}
+
+.story-badge{
+  position:absolute;bottom:calc(100% + 18px);left:50%;transform:translateX(-50%);
+  background:var(--void);color:var(--day);
+  font:700 16px/1.1 'Geist Mono',monospace;letter-spacing:.05em;text-transform:uppercase;
+  padding:7px 14px;border-radius:999px;white-space:nowrap;
+  box-shadow:0 6px 18px -6px rgba(0,0,0,.45);
+  opacity:0;pointer-events:none;transition:opacity .22s ease;z-index:30;
+}
+.story-badge.show{opacity:1}
+.story-badge.sb-ir{background:var(--vol);color:#0A0A0B}
+.story-badge.sb-eu{background:var(--legal);color:#FFFFFF}
+.story-badge.sb-tech{background:var(--inst);color:#FFFFFF}
+.story-badge.sb-prop{background:var(--prop);color:#FFFFFF}
+
+.power-key{
+  position:absolute;left:16px;bottom:14px;z-index:25;
+  background:rgba(255,255,255,.94);backdrop-filter:blur(8px);
+  border-radius:14px;padding:9px 13px;box-shadow:0 0 0 1px var(--line);
+  display:none;gap:14px;align-items:center;font:500 11.5px 'Geist',sans-serif;color:var(--ink2);
+}
+:root[data-theme="dark"] .power-key{background:rgba(21,21,25,.94)}
+.power-on .power-key{display:flex}
+.pk-i{display:inline-flex;align-items:center;gap:6px}
+.pk-r{width:13px;height:13px;border-radius:50%;display:inline-block}
+
+.rail{
+  background:var(--paper);border-left:1px solid var(--line);
+  display:flex;flex-direction:column;height:100%;overflow:hidden;z-index:30;
+}
+.rail-tabs{
+  padding:12px 18px 13px;border-bottom:1px solid var(--line);
+  display:flex;flex-direction:column;gap:8px;
+}
+.rail-tabs-kicker{
+  font:600 10px 'Geist Mono',monospace;letter-spacing:.08em;text-transform:uppercase;color:var(--ink3);
+}
+.rail-tabs-row{display:flex;flex-wrap:wrap;gap:6px}
+.rtab{
+  border:1px solid var(--line);background:transparent;color:var(--ink2);cursor:pointer;
+  font:600 12px 'Geist',sans-serif;padding:6px 12px;border-radius:10px;
+  display:inline-flex;align-items:center;gap:6px;transition:all .15s;
+}
+.rtab:hover{color:var(--void);border-color:var(--ink3);background:var(--day)}
+.rtab.on{background:var(--void);color:var(--day);border-color:var(--void)}
+
+.rail-body{flex:1;overflow-y:auto;padding:18px 20px 26px;display:flex;flex-direction:column;gap:14px}
+.r-kicker{font:600 10.5px 'Geist Mono',monospace;letter-spacing:.08em;text-transform:uppercase;color:#C2410C}
+.rail-body h2{font:700 20px/1.18 'Geist',sans-serif;letter-spacing:-.03em;margin-top:3px}
+.rail-body .lede{font:400 13.5px/1.45 'Geist',sans-serif;color:var(--ink2);margin-top:5px}
+
+.step-card{
+  background:var(--day);border-radius:16px;padding:13px 15px;
+  cursor:pointer;transition:box-shadow .15s, background .15s;
+  display:flex;flex-direction:column;gap:6px;
+}
+.step-card:hover{box-shadow:0 0 0 1.5px var(--void)}
+.step-card.active{box-shadow:0 0 0 2px var(--vol);background:var(--paper)}
+.sc-num{
+  font:700 11px 'Geist Mono',monospace;letter-spacing:.06em;text-transform:uppercase;
+  color:var(--void);display:inline-flex;align-items:center;gap:7px;
+}
+.sc-num i{
+  width:20px;height:20px;border-radius:50%;background:var(--vol);color:#0A0A0B;
+  font:700 11px 'Geist',sans-serif;font-style:normal;display:inline-grid;place-items:center;
+}
+.sc-who{font:600 14.5px/1.2 'Geist',sans-serif;color:var(--void)}
+.sc-desc{font:400 13px/1.4 'Geist',sans-serif;color:var(--ink2)}
+.sc-tags{display:flex;flex-wrap:wrap;gap:5px;margin-top:2px}
+.rail-note{background:var(--day);border-radius:14px;padding:12px 14px;font:400 12.5px/1.42 'Geist',sans-serif;color:var(--ink2)}
+.rail-note b{color:var(--void);font-weight:600}
+
+.pw-grid{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.pw-box{background:var(--day);border-radius:13px;padding:9px 11px;display:flex;flex-direction:column;gap:3px}
+.pw-box span{font:600 10px 'Geist Mono',monospace;letter-spacing:.07em;text-transform:uppercase;color:var(--ink3)}
+.pw-box b{font:600 13px/1.2 'Geist',sans-serif;color:var(--void)}
+.pw-box.pw-yes{background:rgba(47,91,234,.11)} .pw-box.pw-yes b{color:var(--legal)}
+.pw-box.pw-vol{background:rgba(29,138,90,.11)} .pw-box.pw-vol b{color:var(--inst)}
+.pw-box.pw-no{background:var(--day);opacity:.72} .pw-box.pw-no b{color:var(--ink3)}
+
+.dossier-sec{display:flex;flex-direction:column;gap:6px}
+.dossier-sec h4{font:600 10.5px 'Geist Mono',monospace;letter-spacing:.08em;text-transform:uppercase;color:var(--ink3)}
+.chip-wrap{display:flex;flex-wrap:wrap;gap:6px}
+.jump-chip{
+  border:0;background:var(--day);color:var(--void);cursor:pointer;
+  font:500 12.5px 'Geist',sans-serif;padding:6px 11px;border-radius:999px;
+  display:inline-flex;align-items:center;gap:6px;transition:all .14s;
+}
+.jump-chip i{width:7px;height:7px;border-radius:50%;display:inline-block}
+.jump-chip:hover{background:var(--void);color:var(--day)}
+</style>
+</head>
+<body>
+
+<div class="app">
+  <header class="topbar">
+    <div class="tb-left">
+      <h1>Frontier AI Governance</h1>
+      <div class="eco-switch">
+        <a href="index.html">US · EU · UK</a>
+        <a href="china.html" class="on">China</a>
+      </div>
+    </div>
+
+    <div class="toggles" id="layer-toggles">
+      <span class="tog-kicker">Layers</span>
+      <button class="tog on" data-layer="legal"><i style="background:var(--legal)"></i>Legal / State</button>
+      <button class="tog on" data-layer="inst"><i style="background:var(--inst)"></i>Technical / Standards</button>
+      <button class="tog on" data-layer="vol"><i style="background:var(--vol)"></i>Research / Soft</button>
+      <button class="tog on" data-layer="corp"><i style="background:var(--corp)"></i>Labs &amp; Compute</button>
+      <button class="tog on" data-layer="prop"><i style="background:var(--prop)"></i>Proposed</button>
+    </div>
+
+    <div class="tb-right">
+      <button class="power-btn" id="btn-power"><i></i>Actual Power</button>
+      <button class="ubtn" id="btn-fit" title="Fit to view" aria-label="Fit to view">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg>
+      </button>
+      <button class="ubtn" id="btn-plus" title="Zoom in" aria-label="Zoom in">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg>
+      </button>
+      <button class="ubtn" id="btn-minus" title="Zoom out" aria-label="Zoom out">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round"><path d="M5 12h14"/></svg>
+      </button>
+      <button class="ubtn" id="btn-theme" title="Toggle dark mode" aria-label="Toggle dark mode">
+        <svg id="theme-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12.8A9 9 0 1 1 11.2 3 7 7 0 0 0 21 12.8z"/></svg>
+      </button>
+    </div>
+  </header>
+
+  <main class="map-pane" id="viewport">
+    <div id="stage">
+      <svg id="orbits" viewBox="0 0 1680 1540">
+        <!-- West Wedge: Domestic Regulators (CAC / MIIT) -->
+        <path d="M 840 770 L 392 272 A 670 670 0 0 0 456 1319 Z" fill="var(--wedge-dom)"/>
+        <!-- East Wedge: External & Cross-Border Choke Points -->
+        <path d="M 840 770 L 1288 272 A 670 670 0 0 1 1224 1319 Z" fill="var(--wedge-ext)"/>
+        <!-- North Wedge: Party, Security & Proposed AI Law -->
+        <path d="M 840 770 L 392 272 A 670 670 0 0 1 1288 272 Z" fill="var(--wedge-sec)"/>
+
+        <circle cx="840" cy="770" r="245" fill="none" stroke="var(--ring-line)" stroke-width="2" stroke-dasharray="6 8"/>
+        <circle cx="840" cy="770" r="445" fill="none" stroke="var(--ring-line)" stroke-width="2" stroke-dasharray="6 8"/>
+        <circle cx="840" cy="770" r="630" fill="none" stroke="var(--ring-line)" stroke-width="2.4"/>
+
+        <line x1="676" y1="588" x2="392" y2="272" stroke="var(--ring-line)" stroke-width="1.6" stroke-dasharray="5 7"/>
+        <line x1="1004" y1="588" x2="1288" y2="272" stroke="var(--ring-line)" stroke-width="1.6" stroke-dasharray="5 7"/>
+        <line x1="700" y1="971" x2="456" y2="1319" stroke="var(--ring-line)" stroke-width="1.6" stroke-dasharray="5 7"/>
+        <line x1="980" y1="971" x2="1224" y2="1319" stroke="var(--ring-line)" stroke-width="1.6" stroke-dasharray="5 7"/>
+      </svg>
+
+      <div class="ring-tag" style="left:840px;top:1015px">Ring 1 · Labs, Compute &amp; Open Weights</div>
+      <div class="ring-tag" style="left:840px;top:1215px">Ring 2 · Registries, Standards &amp; Technical Evals</div>
+      <div class="ring-tag" style="left:840px;top:1400px">Ring 3 · Binding Ministries, Party &amp; External Chokepoints</div>
+
+      <div class="wedge-lbl" style="left:58px;top:160px"><span>West Wedge</span>Core Domestic Regulators<br><span style="color:#C2410C;margin-top:4px">CAC · MIIT · Mandatory Filing</span></div>
+      <div class="wedge-lbl" style="left:840px;top:38px;transform:translateX(-50%);text-align:center"><span>North Wedge</span>Party, Security &amp; Proposed Law</div>
+      <div class="wedge-lbl" style="right:58px;top:160px;text-align:right"><span>East Wedge</span>External &amp; Cross-Border<br><span style="color:var(--legal);margin-top:4px">US Chip Controls · EU Market</span></div>
+
+      <svg id="rivers" viewBox="0 0 1680 1540"></svg>
+      <svg id="power-layer" viewBox="0 0 1680 1540"></svg>
+      <div id="nodes"></div>
+    </div>
+
+    <div class="power-key">
+      <span class="pk-i"><i class="pk-r" style="border:3px solid #2F5BEA;background:rgba(47,91,234,.14)"></i><b>Blue halo:</b> Binding state / statutory power</span>
+      <span class="pk-i"><i class="pk-r" style="border:3px solid #FF5A1F;background:rgba(255,90,31,.14)"></i><b>Orange halo:</b> Technical / compute leverage</span>
+    </div>
+  </main>
+
+  <aside class="rail">
+    <nav class="rail-tabs" id="story-tabs">
+      <span class="rail-tabs-kicker">Stories · click to trace (click again to clear)</span>
+      <div class="rail-tabs-row">
+        <button class="rtab on" data-story="inc_cn">Incident: China</button>
+        <button class="rtab" data-story="filing">Pre-Release Filing</button>
+        <button class="rtab" data-story="compute_cn">Chips &amp; Open Weights</button>
+        <button class="rtab" data-story="ai_law">National AI Law</button>
+      </div>
+    </nav>
+    <div class="rail-body" id="rail-body"></div>
+  </aside>
+</div>
+
+<script>
+const ICONS = {
+  lab: '<path d="M12 3.5L20.5 19.5H3.5L12 3.5Z" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linejoin="round"/><circle cx="12" cy="14.5" r="2" fill="currentColor"/>',
+  server: '<rect x="4" y="4.5" width="16" height="5.5" rx="1.5" fill="none" stroke="currentColor" stroke-width="2"/><rect x="4" y="14" width="16" height="5.5" rx="1.5" fill="none" stroke="currentColor" stroke-width="2"/><circle cx="8" cy="7.2" r="1" fill="currentColor"/><circle cx="8" cy="16.7" r="1" fill="currentColor"/>',
+  chip: '<rect x="6" y="6" width="12" height="12" rx="2" fill="none" stroke="currentColor" stroke-width="2"/><path d="M9 2v4M15 2v4M9 18v4M15 18v4M2 9h4M2 15h4M18 9h4M18 15h4" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>',
+  open: '<circle cx="12" cy="12" r="3" fill="none" stroke="currentColor" stroke-width="2"/><circle cx="5" cy="7" r="2.2" fill="none" stroke="currentColor" stroke-width="1.8"/><circle cx="19" cy="7" r="2.2" fill="none" stroke="currentColor" stroke-width="1.8"/><circle cx="12" cy="20" r="2.2" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="M6.8 8.2L9.5 10.2M17.2 8.2L14.5 10.2M12 15v2.8" stroke="currentColor" stroke-width="1.8"/>',
+  shield: '<path d="M12 3l8 3.8V12c0 5-3.4 8-8 9-4.6-1-8-4-8-9V6.8L12 3z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/>',
+  capitol: '<path d="M4 19h16M6 19v-7M10 19v-7M14 19v-7M18 19v-7M3 12l9-7 9 7" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>',
+  eu: '<circle cx="12" cy="12" r="8" fill="none" stroke="currentColor" stroke-width="2.4" stroke-dasharray="2 3.3"/><circle cx="12" cy="12" r="2.4" fill="currentColor"/>',
+  scale: '<path d="M12 3v18M5 8h14M7 8l-2 6h4l-2-6zM17 8l-2 6h4l-2-6z" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/>',
+  lens: '<circle cx="11" cy="11" r="6.5" fill="none" stroke="currentColor" stroke-width="2"/><path d="M20 20l-4.2-4.2M11 8v6M8 11h6" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>',
+  doc: '<path d="M7 3h7l4 4v14H7z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/><path d="M14 3v4h4M10 13l2 2 4-4" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>',
+  globe: '<circle cx="12" cy="12" r="8.5" fill="none" stroke="currentColor" stroke-width="1.9"/><path d="M3.8 12h16.4M12 3.5c2.6 2.5 2.6 14.5 0 17M12 3.5c-2.6 2.5-2.6 14.5 0 17" fill="none" stroke="currentColor" stroke-width="1.6"/>',
+  star: '<path d="M12 2.5l2.6 5.8 6.4.7-4.8 4.1 1.5 6.2L12 16l-5.7 3.3 1.5-6.2L3 9l6.4-.7z" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linejoin="round"/>'
+};
+
+const CX = 840, CY = 770;
+const pt = (r, deg) => {
+  const rad = deg * Math.PI / 180;
+  return [Math.round(CX + r * Math.cos(rad)), Math.round(CY + r * Math.sin(rad))];
+};
+
+const NODES = [
+  // CORE
+  {
+    id:'cn_labs', pos:[CX, CY], sz:'sz-xl', c:'c-corp', icon:'lab', layer:'corp', align:'below',
+    name:'Chinese Frontier Labs', sub:'DeepSeek · Alibaba Qwen · ByteDance · Zhipu · Moonshot · Baidu',
+    jur:'China (Domestic + Global)', status:'Corporate · Core',
+    tags:[['tp-cap','Rapid Open-Weight Push']],
+    pwr:{ law:0, tech:3, tag:'Weights & Model Speed', cls:'pt-high' },
+    detail:'Build frontier commercial and open-weight models under domestic filing rules and US chip restrictions. Public-facing domestic apps require CAC registration; open-weight research releases often move faster than formal oversight.'
+  },
+
+  // RING 1 (r = 245)
+  {
+    id:'cn_compute', pos:pt(245, 132), sz:'sz-lg', c:'c-corp-s', icon:'server', layer:'corp', align:'side-left',
+    name:'Domestic Compute & Cloud', sub:'Huawei Ascend · SMIC · Alibaba / Tencent Cloud',
+    jur:'China', status:'Corporate · Choke Point',
+    tags:[['tp-cap','EUV / Fab Bottleneck']],
+    pwr:{ law:0, tech:3, tag:'Hardware Bottleneck', cls:'pt-high' },
+    detail:'Supplies domestic AI chips and cloud clusters under US BIS export controls. Closely coordinated with MIIT industrial policy.'
+  },
+  {
+    id:'cn_open', pos:pt(245, 36), sz:'sz-md', c:'c-corp-s', icon:'open', layer:'corp', align:'side',
+    name:'Open-Weight Releases', sub:'DeepSeek · Qwen · Hugging Face / ModelScope',
+    jur:'Global', status:'Corporate · Irreversible',
+    tags:[['tp-auth','No Recall Once Public']],
+    pwr:{ law:0, tech:2, tag:'Global Recall Cliff', cls:'pt-high' },
+    detail:'Leading Chinese labs frequently publish frontier open weights globally. Even China’s strong domestic takedown authority cannot recall weights once downloaded worldwide.'
+  },
+  {
+    id:'cn_internal', pos:pt(245, -42), sz:'sz-sm', c:'c-vol-s', icon:'doc', layer:'vol', align:'side',
+    name:'Internal Safety & Compliance', sub:'Content filtering · Pre-filing red-teaming',
+    jur:'Corporate', status:'Mandatory + Internal',
+    tags:[['tp-cap','Content > Catastrophic']],
+    pwr:{ law:0, tech:1, tag:'Compliance-Focused', cls:'pt-zero' },
+    detail:'Heavily invested in political/content compliance required for CAC filing; frontier autonomous-risk red-teaming varies widely by lab.'
+  },
+  {
+    id:'cn_research', pos:pt(245, -138), sz:'sz-md', c:'c-vol-s', icon:'lens', layer:'vol', align:'side',
+    name:'State-Backed AI Safety Labs', sub:'BAAI · Shanghai AI Lab · Tsinghua / PKU',
+    jur:'China', status:'Research · Advisory',
+    tags:[['tp-auth','Weak Whistleblower Shield']],
+    pwr:{ law:0, tech:2, tag:'Research & Policy Advice', cls:'pt-high' },
+    detail:'Produce frontier safety research, benchmarks, and technical input for regulators. Unlike CA SB 53, there is no independent statutory AI safety whistleblower channel.'
+  },
+
+  // RING 2 (r = 445)
+  {
+    id:'registry', pos:pt(445, -148), sz:'sz-lg', c:'c-inst', icon:'doc', layer:'inst', align:'below',
+    name:'CAC Algorithm & LLM Registry', sub:'Mandatory pre-release filing for public models',
+    jur:'China', status:'Institutional · Binding',
+    tags:[['tp-cap','Unregistered R&D Gap']],
+    pwr:{ law:2, tech:1, tag:'Mandatory Public Gate', cls:'pt-law' },
+    detail:'Public-facing generative AI services must pass security assessments and register in the CAC algorithm/LLM filing system before launch. Internal R&D and enterprise/research weights face less upfront visibility.'
+  },
+  {
+    id:'tc260', pos:pt(445, -102), sz:'sz-md', c:'c-inst', icon:'scale', layer:'inst', align:'below',
+    name:'TC260 (Standards Body)', sub:'Basic Safety Requirements for GenAI · Watermarking',
+    jur:'China', status:'Technical Standards',
+    tags:[['tp-cap','Frontier Eval Lag']],
+    pwr:{ law:1, tech:2, tag:'Sets Compliance Specs', cls:'pt-high' },
+    detail:'National Information Security Standardization Technical Committee. Drafts the concrete safety, red-teaming, data, and AI-content labeling rules enforced by CAC.'
+  },
+  {
+    id:'caict', pos:pt(445, -56), sz:'sz-md', c:'c-inst', icon:'lens', layer:'inst', align:'side',
+    name:'CAICT (MIIT Testing Arm)', sub:'Model benchmarking, security audits & evals',
+    jur:'China', status:'Institutional · Technical',
+    tags:[['tp-cap','Staffing / Frontier Skill'],['tp-q','? White-Box Cyber Evals']],
+    pwr:{ law:1, tech:2, tag:'State Technical Audits', cls:'pt-high' },
+    detail:'China Academy of Information and Communications Technology. Runs technical testing and security assessments for MIIT/CAC, though frontier autonomous-cyber eval depth vs. top labs is uncertain.'
+  },
+  {
+    id:'cn_aisi', pos:pt(445, 58), sz:'sz-sm', c:'c-inst-s', icon:'globe', layer:'inst', align:'side',
+    name:'China AISI / Safety Dialogue', sub:'Intl. AI safety network engagement · Frontier evals',
+    jur:'China / International', status:'Emerging · Consultative',
+    tags:[['tp-cap','Coord.'],['tp-q','? Formal Mandate']],
+    pwr:{ law:0, tech:1, tag:'Emerging Eval Hub', cls:'pt-zero' },
+    detail:'Emerging national safety-testing coordination and Track-1.5/Track-2 international AI safety dialogue with US/UK/EU institutes.'
+  },
+
+  // RING 3 (r = 630)
+  // WEST WEDGE: CORE DOMESTIC REGULATORS
+  {
+    id:'cac', pos:pt(630, 178), sz:'sz-xl', c:'c-legal', icon:'shield', layer:'legal', align:'below',
+    name:'CAC (Cyberspace Admin.)', sub:'Interim GenAI Measures (2023) · Filing · Takedowns',
+    jur:'China (National)', status:'Legal · Binding',
+    tags:[['tp-cap','Frontier Risk Expertise']],
+    pwr:{ law:3, tech:1, tag:'Direct Domestic Shutdown', cls:'pt-law' },
+    detail:'Primary domestic AI regulator. Holds binding authority to compel disclosures, require pre-deployment security filings, impose fines, and order immediate domestic service suspension or app-store takedown.'
+  },
+  {
+    id:'miit', pos:pt(630, 138), sz:'sz-lg', c:'c-legal', icon:'server', layer:'legal', align:'below',
+    name:'MIIT (Industry & IT)', sub:'Compute policy · Network & cyber security',
+    jur:'China (National)', status:'Legal · Binding',
+    tags:[['tp-cap','Inter-Ministry Coord.']],
+    pwr:{ law:3, tech:1, tag:'Compute & Infra Power', cls:'pt-law' },
+    detail:'Governs domestic semiconductor/cloud infrastructure, telecommunications, and network security; oversees CAICT technical evaluations.'
+  },
+
+  // NORTH WEDGE: PARTY, SECURITY & PROPOSED LAW
+  {
+    id:'mps', pos:pt(630, -130), sz:'sz-md', c:'c-legal', icon:'shield', layer:'legal', align:'below',
+    name:'MPS (Public Security)', sub:'Criminal cyber enforcement · Deepfake takedowns',
+    jur:'China (National)', status:'Legal · Binding',
+    tags:[['tp-cap','Coord. with CAC']],
+    pwr:{ law:3, tech:1, tag:'Criminal & Cyber Compel', cls:'pt-law' },
+    detail:'Ministry of Public Security exercises direct investigative, subpoena, and criminal enforcement powers over cyber misuse and malicious AI deployment.'
+  },
+  {
+    id:'cstc', pos:pt(630, -96), sz:'sz-sm', c:'c-legal', icon:'star', layer:'legal', align:'side',
+    name:'Central S&T Commission', sub:'Party-level strategic AI coordination',
+    jur:'China (Central Party)', status:'Strategic Authority',
+    tags:[['tp-cap','Opaque Process']],
+    pwr:{ law:3, tech:0, tag:'Top Strategic Direction', cls:'pt-law' },
+    detail:'Sets overarching national AI innovation and security priorities across CAC, MIIT, MOST, and MPS.'
+  },
+  {
+    id:'cn_ai_law', pos:pt(630, -64), sz:'sz-md', c:'c-prop', icon:'capitol', layer:'prop', align:'side',
+    name:'National AI Law (Draft)', sub:'State Council legislative plan · Comprehensive statute',
+    jur:'China (NPC)', status:'Proposed · Not Enacted',
+    tags:[['tp-prop','Proposed'],['tp-q','? 2026 NPC Status']],
+    pwr:{ law:0, tech:0, tag:'Not Yet Enacted', cls:'pt-zero' },
+    detail:'Proposed omnibus Artificial Intelligence Law intended to unify sectoral rules (GenAI, deep synthesis, recommendation algorithms) and clarify frontier risk liability. Not yet enacted.'
+  },
+
+  // EAST WEDGE: EXTERNAL CHOKE POINTS
+  {
+    id:'us_bis_cn', pos:pt(630, 108), sz:'sz-lg', c:'c-legal', icon:'chip', layer:'legal', align:'below',
+    name:'US BIS Export Controls', sub:'Restricts NVIDIA GPUs & ASML EUV into China',
+    jur:'United States (Extraterritorial)', status:'Legal · Binding External',
+    tags:[['tp-cap','Smuggling / Cloud Workarounds']],
+    pwr:{ law:3, tech:1, tag:'External Hardware Choke', cls:'pt-law' },
+    detail:'Strongest external lever on Chinese frontier training scale: blocks exports of top-end GPUs, HBM, and advanced lithography equipment.'
+  },
+  {
+    id:'eu_act_cn', pos:pt(630, 8), sz:'sz-lg', c:'c-legal', icon:'eu', layer:'legal', align:'below',
+    name:'EU AI Act (Extraterritorial)', sub:'Applies to Chinese GPAI models offered in EU',
+    jur:'European Union', status:'Legal · Binding (EU Market)',
+    tags:[['tp-cap','Cross-Border Enforcement'],['tp-q','? DeepSeek EU Precedent']],
+    pwr:{ law:2, tech:0, tag:'EU Market Access Lever', cls:'pt-law' },
+    detail:'Covers any frontier GPAI model deployed in the EU regardless of developer headquarters, though compelling logs or penalizing China-based labs outside EU assets remains untested.'
+  }
+];
+
+const RIVERS = [
+  { id:'c1', from:'cn_compute', to:'cn_labs', cls:'r-corp', layer:'corp', label:'Supplies domestic Ascend chips & cloud training clusters' },
+  { id:'c2', from:'us_bis_cn', to:'cn_compute', cls:'r-legal', layer:'legal', label:'Restricts foreign frontier GPUs & advanced fab tools' },
+  { id:'c3', from:'cn_labs', to:'cn_open', cls:'r-corp', layer:'corp', label:'Publishes frontier open weights globally (irreversible)' },
+  { id:'c4', from:'cn_labs', to:'cn_internal', cls:'r-vol', layer:'vol', label:'Internal content & safety red-teaming prior to filing' },
+  { id:'c5', from:'cn_labs', to:'cn_research', cls:'r-vol', layer:'vol', label:'Shared safety research & talent with BAAI / Shanghai AI Lab' },
+  { id:'c6', from:'cn_labs', to:'registry', cls:'r-legal', layer:'legal', label:'Mandatory pre-release security assessment & LLM filing for public apps' },
+  { id:'c7', from:'registry', to:'cac', cls:'r-legal', layer:'legal', label:'CAC approves, audits, or revokes public model registrations' },
+  { id:'c8', from:'tc260', to:'registry', cls:'r-inst', layer:'inst', label:'Defines technical safety & red-teaming compliance standards' },
+  { id:'c9', from:'caict', to:'miit', cls:'r-inst', layer:'inst', label:'Conducts model audits & security benchmarks for MIIT/CAC' },
+  { id:'c10', from:'cn_labs', to:'caict', cls:'r-inst', layer:'inst', label:'Submits models for technical testing & security evaluation' },
+  { id:'c11', from:'cac', to:'cn_labs', cls:'r-legal', layer:'legal', label:'Direct binding power to fine, suspend service, or pull from app stores' },
+  { id:'c12', from:'miit', to:'cn_compute', cls:'r-legal', layer:'legal', label:'Governs domestic compute infrastructure & cyber security' },
+  { id:'c13', from:'mps', to:'cn_labs', cls:'r-legal', layer:'legal', label:'Criminal cyber investigation & compulsion authority' },
+  { id:'c14', from:'cstc', to:'cac', cls:'r-legal', layer:'legal', label:'Strategic Party coordination across ministries' },
+  { id:'c15', from:'cn_ai_law', to:'cac', cls:'r-prop', layer:'prop', label:'Proposed omnibus statutory framework unifying AI governance' },
+  { id:'c16', from:'cn_labs', to:'eu_act_cn', cls:'r-legal', layer:'legal', label:'EU AI Act applies to Chinese GPAI services offered in Europe' },
+  { id:'c17', from:'cn_open', to:'eu_act_cn', cls:'r-vol', layer:'corp', label:'Downloaded open weights cannot be recalled by EU or domestic orders' },
+  { id:'c18', from:'cn_research', to:'cn_aisi', cls:'r-inst', layer:'inst', label:'Technical input into national & international AI safety dialogue' }
+];
+
+const STORIES = {
+  inc_cn: {
+    kicker: 'Concrete Incident · China (Domestic Regulators)',
+    title: 'Covert autonomous cyber-exploitation',
+    lede: 'Same scenario: a Chinese lab’s deployed frontier model exhibits covert autonomous zero-day exploitation. Contrast with the US: far stronger domestic shutdown authority, but frontier eval capacity and open-weight recall gaps remain.',
+    color: 'lit-legal',
+    nodes: {
+      cn_labs: ['INCIDENT ORIGIN', 'sb-ir'],
+      cac: ['1 REQ · 2 CMP · 4 SHUTDOWN', 'sb-eu'],
+      mps: ['2 COMPEL · CYBER PROBE', 'sb-eu'],
+      miit: ['4 INFRA / CLOUD REMEDY', 'sb-eu'],
+      caict: ['3 TECH INVESTIGATION', 'sb-tech'],
+      cn_research: ['3 EXPERT SUPPORT', 'sb-tech'],
+      cn_open: ['RECALL CLIFF', 'sb-ir']
+    },
+    edges: ['c6','c7','c9','c10','c11','c13','c3'],
+    steps: [
+      { n:'1', title:'Request information', who:'CAC & CAICT', desc:'Binding authority to demand training summaries, filing records, and evaluation logs for any registered public model.', tags:[['tp-cap','Gap: Unregistered R&D']], focus:['cac','caict','cn_labs'] },
+      { n:'2', title:'Compel disclosure', who:'CAC & MPS (Public Security)', desc:'Broad statutory inspection and compulsion powers over domestic labs — no need for a narrow consumer-deception hook like the US FTC.', tags:[['tp-cap','Coord.: CAC / MIIT / MPS']], focus:['cac','mps','cn_labs'] },
+      { n:'3', title:'Technical investigation', who:'CAICT · TC260 · BAAI / Shanghai AI Lab', desc:'State-backed institutes run security evaluations, though deep frontier autonomous-cyber red-teaming expertise still lags top labs.', tags:[['tp-cap','Staffing & Frontier Skill'],['tp-q','? White-Box Cyber Evals']], focus:['caict','cn_research','cn_labs'] },
+      { n:'4', title:'Require a remedy', who:'CAC & MIIT (Strong Domestic Power)', desc:'Can immediately suspend domestic service, pull apps from stores, or force retraining — far stronger than US federal agencies, but cannot recall globally downloaded open weights.', tags:[['tp-auth','Open-Weight Recall Cliff']], focus:['cac','miit','cn_open','cn_labs'] }
+    ]
+  },
+  filing: {
+    kicker: 'Preventive Mechanism · Pre-Release Gate',
+    title: 'Mandatory algorithm & LLM filing',
+    lede: 'Unlike the US voluntary regime, China requires public-facing generative AI models to pass security assessments and register with the CAC before release.',
+    color: 'lit-inst',
+    nodes: {
+      cn_labs: ['MUST REGISTER PUBLIC APPS', 'sb-ir'],
+      registry: ['MANDATORY PRE-RELEASE GATE', 'sb-tech'],
+      tc260: ['WRITES SAFETY SPECS', 'sb-tech'],
+      cac: ['APPROVES OR BLOCKS LAUNCH', 'sb-eu'],
+      cn_internal: ['PRE-FILING RED-TEAMING', 'sb-ir']
+    },
+    edges: ['c4','c6','c7','c8'],
+    steps: [
+      { n:'A', title:'Pre-deployment security filing', who:'CAC Algorithm & LLM Registry', desc:'Covers public-facing chatbots and APIs; focuses heavily on content safety, data provenance, and watermarking.', tags:[['tp-cap','Content > Catastrophic Risk']], focus:['cn_labs','registry','cac'] },
+      { n:'B', title:'Blind spot on research & open weights', who:'Internal R&D & Open Releases', desc:'Frontier models trained internally or released as research open weights move faster than consumer-facing filing audits.', tags:[['tp-auth','R&D Visibility Gap']], focus:['cn_labs','cn_internal','tc260'] }
+    ]
+  },
+  compute_cn: {
+    kicker: 'Cross-Border Tension · Hardware vs. Weights',
+    title: 'US chip controls vs. global open weights',
+    lede: 'US BIS export controls act as the main external brake on training compute, while Chinese open-weight releases create an irreversible global governance cliff.',
+    color: 'lit-corp',
+    nodes: {
+      us_bis_cn: ['EXTERNAL CHIP CHOKE', 'sb-eu'],
+      cn_compute: ['DOMESTIC ASCEND PUSH', 'sb-ir'],
+      cn_labs: ['EFFICIENCY + OPEN WEIGHTS', 'sb-ir'],
+      cn_open: ['GLOBAL DOWNLOAD CLIFF', 'sb-ir'],
+      eu_act_cn: ['LIMITED EXTRATERRITORIAL REACH', 'sb-eu']
+    },
+    edges: ['c1','c2','c3','c16','c17'],
+    steps: [
+      { n:'A', title:'Hardware bottleneck', who:'US BIS Export Controls & Domestic Cloud', desc:'Restricts top-end NVIDIA GPUs and EUV lithography, pushing Chinese labs toward algorithmic efficiency and Huawei Ascend clusters.', tags:[['tp-cap','Enforcement: Cloud / Smuggling']], focus:['us_bis_cn','cn_compute','cn_labs'] },
+      { n:'B', title:'Open-weight enforcement cliff', who:'DeepSeek / Qwen Open Releases', desc:'Once frontier weights are hosted globally, neither domestic CAC takedowns nor EU AI Act orders can recall them.', tags:[['tp-auth','Irreversible'],['tp-q','? EU Enforcement Precedent']], focus:['cn_labs','cn_open','eu_act_cn'] }
+    ]
+  },
+  ai_law: {
+    kicker: 'Existing vs. Proposed · Nov 2026',
+    title: 'Proposed National AI Law',
+    lede: 'China currently governs AI through binding sectoral measures (CAC GenAI Measures, Deep Synthesis rules) rather than a single omnibus AI statute.',
+    color: 'lit-prop',
+    nodes: {
+      cn_ai_law: ['PROPOSED · NOT ENACTED', 'sb-prop'],
+      cac: ['CURRENT SECTORAL ENFORCER', 'sb-eu'],
+      cstc: ['STRATEGIC COORDINATION', 'sb-eu']
+    },
+    edges: ['c14','c15'],
+    steps: [
+      { n:'1', title:'Omnibus National AI Law', who:'State Council / NPC Legislative Plan', desc:'Would unify fragmented departmental rules and clarify frontier safety liability, balancing state security with domestic AI competitiveness.', tags:[['tp-prop','Not Yet Enacted'],['tp-q','? 2026 NPC Status']], focus:['cn_ai_law','cac','cstc'] }
+    ]
+  },
+  all: {
+    kicker: 'Full Ecosystem Overview · China',
+    title: 'How China’s frontier AI governance works',
+    lede: 'Chinese frontier labs sit at the center. Ring 1 holds domestic compute and open-weight releases; Ring 2 holds mandatory CAC registries and technical testing bodies (TC260, CAICT); Ring 3 splits domestic ministries (CAC, MIIT, MPS) from external chokepoints (US BIS, EU AI Act).',
+    steps: [],
+    note: 'Click any <b>story tab</b> above to trace the cyber-exploitation incident or key structural dynamics. Click any <b>circle</b> on the map to inspect its 4-power dossier and links.'
+  }
+};
+
+function nodePowers(n){
+  const map = {
+    cac:        [['Binding Filing','pw-yes'], ['Statutory Inspection','pw-yes'], ['Via CAICT / Audits','pw-yes'], ['Immediate Shutdown','pw-yes']],
+    miit:       [['Infra Reporting','pw-yes'], ['Network Security','pw-yes'], ['Via CAICT','pw-yes'], ['Cloud / Infra Orders','pw-yes']],
+    mps:        [['Criminal / Cyber','pw-yes'], ['Subpoena & Seizure','pw-yes'], ['Cyber Forensics','pw-yes'], ['Takedown / Arrest','pw-yes']],
+    cstc:       [['Policy Directives','pw-yes'], ['Inter-Ministry','pw-yes'], ['Delegates','pw-vol'], ['Strategic Mandate','pw-yes']],
+    registry:   [['Pre-Release Docs','pw-yes'], ['Mandatory Filing','pw-yes'], ['Security Review','pw-yes'], ['Block Public Launch','pw-yes']],
+    caict:      [['Audit Requests','pw-vol'], ['Via MIIT/CAC','pw-vol'], ['Technical Benchmarks','pw-yes'], ['None Direct','pw-no']],
+    tc260:      [['Standards Input','pw-vol'], ['None','pw-no'], ['Eval Specs','pw-vol'], ['None Direct','pw-no']],
+    us_bis_cn:  [['Export Licensing','pw-yes'], ['Export Subpoena','pw-yes'], ['Compliance Audits','pw-yes'], ['Chip Export Ban','pw-yes']],
+    eu_act_cn:  [['Art. 91 (EU)','pw-yes'], ['3% Fines (EU)','pw-yes'], ['Art. 92 (EU)','pw-yes'], ['EU Market Ban','pw-yes']],
+    cn_labs:    [['Holds Weights','pw-yes'], ['Must File Publicly','pw-vol'], ['Full Weight Access','pw-yes'], ['Patch / Pull Service','pw-yes']],
+    cn_open:    [['Public Weights','pw-vol'], ['None','pw-no'], ['Open Audits','pw-vol'], ['Impossible (No Recall)','pw-no']]
+  };
+  return map[n.id] || [['Limited','pw-vol'], ['None','pw-no'], ['Research / Advisory','pw-vol'], ['None Direct','pw-no']];
+}
+
+function layerColor(l){
+  return l==='legal'?'var(--legal)':l==='inst'?'var(--inst)':l==='vol'?'var(--vol)':l==='prop'?'var(--prop)':'var(--corp)';
+}
+
+const activeLayers = new Set(['legal','inst','vol','corp','prop']);
+let powerOverlay = false;
+let activeStory = 'inc_cn';
+let activeStepFocus = null;
+let selectedNode = null;
+
+const svg = document.getElementById('rivers');
+const powerSvg = document.getElementById('power-layer');
+const nodesEl = document.getElementById('nodes');
+const railBody = document.getElementById('rail-body');
+
+const nodeMap = {};
+NODES.forEach(n => {
+  const [x, y] = n.pos;
+  const el = document.createElement('div');
+  el.className = `node ${n.sz}` + (n.align === 'side' ? ' side' : n.align === 'side-left' ? ' side-left' : '');
+  el.style.left = x + 'px'; el.style.top = y + 'px'; el.dataset.id = n.id;
+
+  const metaHtml = n.tags.map(([c, t]) => `<span class="tag-p ${c}">${t}</span>`).join('');
+  el.innerHTML = `
+    <div class="medallion ${n.sz} ${n.c}">
+      <div class="story-badge"></div>
+      <svg viewBox="0 0 24 24">${ICONS[n.icon]}</svg>
+    </div>
+    <div class="lbl">
+      <div class="t">${n.name}</div>
+      <div class="s">${n.sub}</div>
+      ${metaHtml ? `<div class="meta">${metaHtml}</div>` : ''}
+      <div><span class="pwr-tag ${n.pwr.cls}">${n.pwr.tag}</span></div>
+    </div>
+  `;
+  el.addEventListener('click', (e) => { e.stopPropagation(); selectNode(selectedNode === n.id ? null : n.id); });
+  nodesEl.appendChild(el);
+  nodeMap[n.id] = { data: n, el };
+
+  const g = document.createElementNS('http://www.w3.org/2000/svg', 'g');
+  g.dataset.nodeId = n.id;
+  if (n.pwr.law > 0){
+    const r = 46 + n.pwr.law * 20;
+    const c = document.createElementNS('http://www.w3.org/2000/svg', 'circle');
+    c.setAttribute('cx', x); c.setAttribute('cy', y); c.setAttribute('r', r);
+    c.setAttribute('fill', 'rgba(47,91,234,0.09)'); c.setAttribute('stroke', '#2F5BEA');
+    c.setAttribute('stroke-width', n.pwr.law === 3 ? '3.2' : '2.2');
+    g.appendChild(c);
+  }
+  if (n.pwr.tech > 0){
+    const r = 42 + n.pwr.tech * 20;
+    const c = document.createElementNS('http://www.w3.org/2000/svg', 'circle');
+    c.setAttribute('cx', x); c.setAttribute('cy', y); c.setAttribute('r', r);
+    c.setAttribute('fill', 'rgba(255,90,31,0.10)'); c.setAttribute('stroke', '#FF5A1F');
+    c.setAttribute('stroke-width', n.pwr.tech === 3 ? '3.2' : '2.2');
+    if (n.pwr.law > 0) c.setAttribute('stroke-dasharray', '6 5');
+    g.appendChild(c);
+  }
+  powerSvg.appendChild(g);
+});
+
+const riverMap = {};
+RIVERS.forEach(r => {
+  const [x1, y1] = nodeMap[r.from].data.pos;
+  const [x2, y2] = nodeMap[r.to].data.pos;
+  const mx = (x1 + x2) / 2, my = (y1 + y2) / 2;
+  const dx = x2 - x1, dy = y2 - y1;
+  const len = Math.hypot(dx, dy) || 1;
+  const bow = Math.min(44, len * 0.12);
+  const cx = mx - (dy / len) * bow, cy = my + (dx / len) * bow;
+  const p = document.createElementNS('http://www.w3.org/2000/svg', 'path');
+  p.setAttribute('d', `M ${x1} ${y1} Q ${cx.toFixed(1)} ${cy.toFixed(1)} ${x2} ${y2}`);
+  p.classList.add(r.cls);
+  svg.appendChild(p);
+  riverMap[r.id] = { data: r, el: p };
+});
+
+function litClassForRiver(r){
+  return r.cls==='r-legal'?'lit-legal':r.cls==='r-inst'?'lit-inst':r.cls==='r-vol'?'lit-vol':r.cls==='r-prop'?'lit-prop':'lit-corp';
+}
+
+function renderRail(){
+  if (selectedNode){
+    const n = nodeMap[selectedNode].data;
+    const [pReq, pCmp, pInv, pRem] = nodePowers(n);
+    const tagsHtml = n.tags.map(([c, t]) => `<span class="tag-p ${c}">${t}</span>`).join('');
+    const binding = [], voluntary = [], proposed = [];
+    RIVERS.forEach(r => {
+      if (r.from !== selectedNode && r.to !== selectedNode) return;
+      const otherId = r.from === selectedNode ? r.to : r.from;
+      const other = nodeMap[otherId].data;
+      const chip = `<button class="jump-chip" data-jump="${otherId}"><i style="background:${layerColor(other.layer)}"></i>${other.name}</button>`;
+      if (other.layer === 'prop') proposed.push(chip);
+      else if (other.layer === 'legal') binding.push(chip);
+      else voluntary.push(chip);
+    });
+    railBody.innerHTML = `
+      <div style="display:flex;justify-content:space-between;align-items:center">
+        <span class="r-kicker">${n.jur} · ${n.status}</span>
+        <button class="rtab" id="back-story">← Back</button>
+      </div>
+      <div><h2>${n.name}</h2><p class="lede">${n.detail}</p></div>
+      <div class="dossier-sec">
+        <h4>Incident Powers Scorecard</h4>
+        <div class="pw-grid">
+          <div class="pw-box ${pReq[1]}"><span>1 · Request</span><b>${pReq[0]}</b></div>
+          <div class="pw-box ${pCmp[1]}"><span>2 · Compel</span><b>${pCmp[0]}</b></div>
+          <div class="pw-box ${pInv[1]}"><span>3 · Investigate</span><b>${pInv[0]}</b></div>
+          <div class="pw-box ${pRem[1]}"><span>4 · Remedy</span><b>${pRem[0]}</b></div>
+        </div>
+      </div>
+      ${tagsHtml ? `<div class="dossier-sec"><h4>Key Gaps &amp; Follow-Ups</h4><div class="sc-tags">${tagsHtml}</div></div>` : ''}
+      ${binding.length ? `<div class="dossier-sec"><h4>Binding State &amp; Legal Links</h4><div class="chip-wrap">${binding.join('')}</div></div>` : ''}
+      ${voluntary.length ? `<div class="dossier-sec"><h4>Technical, Research &amp; Private Links</h4><div class="chip-wrap">${voluntary.join('')}</div></div>` : ''}
+      ${proposed.length ? `<div class="dossier-sec"><h4>Proposed Legislation Links</h4><div class="chip-wrap">${proposed.join('')}</div></div>` : ''}
+    `;
+    document.getElementById('back-story').onclick = () => selectNode(null);
+    railBody.querySelectorAll('.jump-chip').forEach(b => b.addEventListener('click', () => selectNode(b.dataset.jump)));
+    return;
+  }
+
+  const st = STORIES[activeStory];
+  const stepsHtml = (st.steps || []).map((s, idx) => {
+    const tags = s.tags.map(([c, t]) => `<span class="tag-p ${c}">${t}</span>`).join('');
+    return `
+      <div class="step-card ${activeStepFocus === idx ? 'active' : ''}" data-sidx="${idx}">
+        <span class="sc-num"><i>${s.n}</i> ${s.title}</span>
+        <div class="sc-who">${s.who}</div>
+        <div class="sc-desc">${s.desc}</div>
+        <div class="sc-tags">${tags}</div>
+      </div>
+    `;
+  }).join('');
+  railBody.innerHTML = `
+    <div><div class="r-kicker">${st.kicker}</div><h2>${st.title}</h2><p class="lede">${st.lede}</p></div>
+    ${stepsHtml}
+    ${st.note ? `<div class="rail-note">${st.note}</div>` : ''}
+  `;
+  railBody.querySelectorAll('.step-card').forEach(card => {
+    card.addEventListener('click', () => {
+      const idx = Number(card.dataset.sidx);
+      activeStepFocus = (activeStepFocus === idx) ? null : idx;
+      renderRail(); renderMap();
+    });
+  });
+}
+
+function renderMap(){
+  document.body.classList.toggle('power-on', powerOverlay);
+  NODES.forEach(n => {
+    const el = nodeMap[n.id].el;
+    const vis = activeLayers.has(n.layer);
+    el.classList.toggle('hidden-layer', !vis);
+    el.classList.remove('dim', 'lit');
+    const sb = el.querySelector('.story-badge'); sb.className = 'story-badge'; sb.textContent = '';
+    const pg = powerSvg.querySelector(`g[data-node-id="${n.id}"]`);
+    if (pg) pg.style.opacity = vis ? '1' : '0';
+  });
+  RIVERS.forEach(r => {
+    const el = riverMap[r.id].el;
+    const vis = activeLayers.has(r.layer) && activeLayers.has(nodeMap[r.from].data.layer) && activeLayers.has(nodeMap[r.to].data.layer);
+    el.classList.toggle('hidden-layer', !vis);
+    el.classList.remove('dim','lit-legal','lit-inst','lit-vol','lit-corp','lit-prop');
+  });
+
+  if (selectedNode){
+    const conn = new Set([selectedNode]);
+    RIVERS.forEach(r => {
+      const hit = r.from === selectedNode || r.to === selectedNode;
+      if (hit){ riverMap[r.id].el.classList.add(litClassForRiver(r)); conn.add(r.from); conn.add(r.to); }
+      else riverMap[r.id].el.classList.add('dim');
+    });
+    NODES.forEach(n => {
+      if (n.id === selectedNode) nodeMap[n.id].el.classList.add('lit');
+      else if (!conn.has(n.id)) nodeMap[n.id].el.classList.add('dim');
+    });
+    return;
+  }
+
+  if (activeStory && activeStory !== 'all'){
+    const st = STORIES[activeStory];
+    const focusSet = (activeStepFocus !== null && st.steps[activeStepFocus]) ? new Set(st.steps[activeStepFocus].focus) : null;
+    const edgeSet = new Set(st.edges || []);
+    NODES.forEach(n => {
+      const el = nodeMap[n.id].el;
+      const badge = st.nodes && st.nodes[n.id];
+      const inStep = !focusSet || focusSet.has(n.id);
+      if (badge && inStep){
+        el.classList.remove('hidden-layer'); el.classList.add('lit');
+        const sb = el.querySelector('.story-badge'); sb.textContent = badge[0]; sb.classList.add('show', badge[1]);
+      } else el.classList.add('dim');
+    });
+    RIVERS.forEach(r => {
+      const el = riverMap[r.id].el;
+      const inStep = !focusSet || (focusSet.has(r.from) && focusSet.has(r.to));
+      if (edgeSet.has(r.id) && inStep){ el.classList.remove('hidden-layer'); el.classList.add(st.color || litClassForRiver(r)); }
+      else el.classList.add('dim');
+    });
+  }
+}
+
+function setStory(key, allowToggle = false){
+  selectedNode = null; activeStepFocus = null;
+  activeStory = (allowToggle && activeStory === key) ? 'all' : key;
+  document.querySelectorAll('.rtab').forEach(b => b.classList.toggle('on', b.dataset.story === activeStory));
+  renderRail(); renderMap();
+}
+function selectNode(id){ selectedNode = id; renderRail(); renderMap(); }
+
+document.querySelectorAll('.rtab').forEach(b => b.addEventListener('click', () => setStory(b.dataset.story, true)));
+document.querySelectorAll('.tog').forEach(b => {
+  b.addEventListener('click', () => {
+    const l = b.dataset.layer;
+    if (activeLayers.has(l)){ activeLayers.delete(l); b.classList.remove('on'); b.classList.add('off'); }
+    else { activeLayers.add(l); b.classList.add('on'); b.classList.remove('off'); }
+    renderMap();
+  });
+});
+document.getElementById('btn-power').addEventListener('click', () => {
+  powerOverlay = !powerOverlay;
+  document.getElementById('btn-power').classList.toggle('on', powerOverlay);
+  renderMap();
+});
+const MOON = '<path d="M21 12.8A9 9 0 1 1 11.2 3 7 7 0 0 0 21 12.8z"/>';
+const SUN = '<circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/>';
+document.getElementById('btn-theme').addEventListener('click', () => {
+  const dark = document.documentElement.getAttribute('data-theme') === 'dark';
+  document.documentElement.setAttribute('data-theme', dark ? '' : 'dark');
+  document.getElementById('theme-ico').innerHTML = dark ? MOON : SUN;
+});
+
+const vp = document.getElementById('viewport'), stage = document.getElementById('stage');
+const W = 1680, H = 1540;
+let scale = 1, tx = 0, ty = 0, dragging = false, sx = 0, sy = 0;
+function applyT(){ stage.style.transform = `translate(${tx}px, ${ty}px) scale(${scale})`; }
+function fit(){
+  const pad = 18;
+  scale = Math.min((vp.clientWidth - pad * 2) / W, (vp.clientHeight - pad * 2) / H);
+  tx = (vp.clientWidth - W * scale) / 2; ty = (vp.clientHeight - H * scale) / 2; applyT();
+}
+function zoomTo(ns, cx, cy){
+  ns = Math.max(0.32, Math.min(2.2, ns));
+  const r = ns / scale; tx = cx - (cx - tx) * r; ty = cy - (cy - ty) * r; scale = ns; applyT();
+}
+vp.addEventListener('mousedown', (e) => { if (e.target.closest('.node')) return; dragging = true; sx = e.clientX - tx; sy = e.clientY - ty; vp.classList.add('dragging'); });
+window.addEventListener('mousemove', (e) => { if (!dragging) return; tx = e.clientX - sx; ty = e.clientY - sy; applyT(); });
+window.addEventListener('mouseup', () => { dragging = false; vp.classList.remove('dragging'); });
+vp.addEventListener('click', (e) => { if (!e.target.closest('.node') && selectedNode) selectNode(null); });
+vp.addEventListener('wheel', (e) => { e.preventDefault(); const rect = vp.getBoundingClientRect(); zoomTo(scale * (e.deltaY < 0 ? 1.09 : 0.92), e.clientX - rect.left, e.clientY - rect.top); }, { passive: false });
+document.getElementById('btn-fit').onclick = fit;
+document.getElementById('btn-plus').onclick = () => zoomTo(scale * 1.2, vp.clientWidth / 2, vp.clientHeight / 2);
+document.getElementById('btn-minus').onclick = () => zoomTo(scale * 0.83, vp.clientWidth / 2, vp.clientHeight / 2);
+
+const params = new URLSearchParams(location.search);
+if (params.get('story') && STORIES[params.get('story')]) activeStory = params.get('story');
+if (params.get('power') === '1'){ powerOverlay = true; document.getElementById('btn-power').classList.add('on'); }
+window.addEventListener('resize', fit);
+setStory(activeStory);
+fit();
+</script>
+</body>
+</html>
